@@ -1,0 +1,5 @@
+services:
+  monitor-app:
+    image: monitor-app:latest
+    ports:
+      - "8000:8000"
