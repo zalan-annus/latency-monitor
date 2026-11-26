@@ -5,8 +5,8 @@ import time
 
 
 app = FastAPI()
-websites = []
 
+websites = ["https://google.com"]
 results = {}
 
 def monitor_loop():
@@ -31,8 +31,10 @@ def monitor_loop():
                 results[site] = {
                     "status": "DOWN",
                     "error": str(e)
-
                 }
+            print(results[site])
+        
+
         print("Monitoring tick finished.")
         time.sleep(15)
 
@@ -43,3 +45,6 @@ def start_monitoring():
     t.start()
 
 
+@app.get("/status")
+def get_status():
+    return {"results": results}
