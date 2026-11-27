@@ -18,7 +18,7 @@ A containerized monitor application that checks the status and the latency of th
 ### To run the application use these commands:
 #### 1. Clone the repo and navigate to the project folder:
 ```bash
-git clone <"url">
+git clone https://github.com/zalan-annus/latency-monitor
 cd latency-monitor
 ```
 #### 2. Start the containers:
