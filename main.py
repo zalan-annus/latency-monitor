@@ -1,5 +1,6 @@
 import requests
 from fastapi import FastAPI
+from pydantic import BaseModel, HttpUrl
 import threading
 import time
 from datetime import datetime 
@@ -27,14 +28,14 @@ def monitor_loop():
                 
                 latency = round(res.elapsed.total_seconds() * 1000, 2)
                 result = {
-                    "timestamp": datetime.now(ZoneInfo("Europe/Berlin")).strftime("%Y-%m-%d-%H:%M:%S"),
+                    "timestamp": datetime.now(ZoneInfo("Europe/Berlin")).strftime("%Y-%m-%d %H:%M:%S"),
                     "status": "OK" if res.status_code < 400 else "DEGRADED",
                     "status_code": res.status_code,
                     "latency": latency,
                 }
             except requests.RequestException as e:
                 result = {
-                    "timestamp": datetime.now(ZoneInfo("Europe/Berlin")).strftime("%Y-%m-%d-%H:%M:%S"),
+                    "timestamp": datetime.now(ZoneInfo("Europe/Berlin")).strftime("%Y-%m-%d %H:%M:%S"),
                     "status": "DOWN",
                     "error": str(e)
                 }
@@ -73,3 +74,14 @@ def get_status():
 
     return {"results": all_results}
 
+class Website(BaseModel):
+    url: HttpUrl
+
+
+@app.post("/websites")
+def add_website(website: Website):
+    url = str(website.url)
+    if url in websites:
+        return {"message": "Website already monitored."}
+    websites.append(url)
+    return {"message": "Website successfully added."}
