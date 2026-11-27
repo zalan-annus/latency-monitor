@@ -15,7 +15,6 @@ app = FastAPI()
 websites = ["https://google.com"]
 
 def monitor_loop():
-    print("Monitoring started..")
     while True:
         if not websites: 
             print("No websites added")
@@ -37,18 +36,16 @@ def monitor_loop():
                 result = {
                     "timestamp": datetime.now(ZoneInfo("Europe/Berlin")).strftime("%Y-%m-%d %H:%M:%S"),
                     "status": "DOWN",
+                    "status_code" : res.status_code,
                     "error": str(e)
                 }
 
-            print(result)
             try:
                 r.lpush(site, json.dumps(result))
                 r.ltrim(site, 0, 99)
             except redis.RedisError as e:
                 print(e)
         
-
-        print("Monitoring tick finished.")
         time.sleep(15)
 
 
