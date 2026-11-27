@@ -14,6 +14,11 @@ A containerized monitor application that checks the status and the latency of th
     └──   stores results in [Redis]
 ```
 
+## Technical decisions
+- **Alpine**: used Alpine-based images for the containers to minimize container size, and to make the build faster.
+- **0.0.0.0**: Configured uvicorn to listen on all interfaces in the container, so with port forwarding it can route external requests to the API.
+- **Limited history**: Capped the number of stored results at 100 per website.
+
 ## Getting started
 ### To run the application use these commands:
 #### 1. Clone the repo and navigate to the project folder:
