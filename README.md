@@ -11,7 +11,7 @@ A containerized monitor application that checks the status and the latency of th
 ## Architecture
 ```
 [FastAPI app] ── background thread pings sites every 15s
-    └──   stores results in Redis database
+    └──   stores results in [Redis]
 ```
 
 ## Getting started
@@ -37,7 +37,7 @@ http://localhost:8000
 ## Examples
 
 ### Add a website to monitor:
-#### There's two ways to add a new site to monitor:
+#### There are two ways to add a new site to monitor:
 #### a) FastAPI Built-in UI:
 ```text
 1. Go to:  http://localhost:8000/docs
@@ -45,9 +45,15 @@ http://localhost:8000
 3. Click on the [try it out] button
 4. Here you can enter the URL
 ```
-#### b) Bash command:
+#### b) curl command:
 ```bash
 curl -X POST "http://localhost:8000/websites" \
      -H "Content-Type: application/json" \
      -d '{"url": "https://example.com"}'
+```
+
+### Check the monitoring results:
+```
+1. Go to http://localhost:8000/status
+2. Here you can see the previous results.
 ```
