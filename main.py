@@ -1,22 +1,24 @@
+import json
+import threading
+import time
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+import redis
 import requests
 from fastapi import FastAPI
 from pydantic import BaseModel, HttpUrl
-import threading
-import time
-from datetime import datetime 
-from zoneinfo import ZoneInfo
-import redis
-import json
 
 r = redis.Redis(host="redis-db", port=6379, decode_responses=True)
 
 app = FastAPI()
 
-websites = ["https://google.com"]
+websites = ["https://google.com/"]
+
 
 def monitor_loop():
     while True:
-        if not websites: 
+        if not websites:
             print("No websites added")
             time.sleep(15)
             continue
@@ -24,20 +26,23 @@ def monitor_loop():
         for site in websites:
             try:
                 res = requests.get(site, timeout=5)
-                
+
                 latency = round(res.elapsed.total_seconds() * 1000, 2)
                 result = {
-                    "timestamp": datetime.now(ZoneInfo("Europe/Berlin")).strftime("%Y-%m-%d %H:%M:%S"),
+                    "timestamp": datetime.now(ZoneInfo("Europe/Berlin")).strftime(
+                        "%Y-%m-%d %H:%M:%S"
+                    ),
                     "status": "OK" if res.status_code < 400 else "DEGRADED",
                     "status_code": res.status_code,
                     "latency": latency,
                 }
             except requests.RequestException as e:
                 result = {
-                    "timestamp": datetime.now(ZoneInfo("Europe/Berlin")).strftime("%Y-%m-%d %H:%M:%S"),
+                    "timestamp": datetime.now(ZoneInfo("Europe/Berlin")).strftime(
+                        "%Y-%m-%d %H:%M:%S"
+                    ),
                     "status": "DOWN",
-                    "status_code" : res.status_code,
-                    "error": str(e)
+                    "error": str(e),
                 }
 
             try:
@@ -45,7 +50,7 @@ def monitor_loop():
                 r.ltrim(site, 0, 99)
             except redis.RedisError as e:
                 print(e)
-        
+
         time.sleep(15)
 
 
@@ -70,6 +75,7 @@ def get_status():
         all_results[site] = site_history
 
     return {"results": all_results}
+
 
 class Website(BaseModel):
     url: HttpUrl
